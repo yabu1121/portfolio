@@ -11,11 +11,14 @@ import React from 'react'
 interface SectionProps {
   children: React.ReactNode;
   className?: string;
+  /** 目次（SectionNav）から飛んでくる先 */
+  id?: string;
 }
 
-const Section = ({ children, className = '' }: SectionProps) => {
+const Section = ({ children, className = '', id }: SectionProps) => {
   return (
-    <section className={`mx-auto max-w-4xl px-5 py-7 sm:px-8 ${className}`}>
+    /* scroll-mt は上の帯のぶん。これが無いと、飛んだ先で見出しが帯の下に潜る */
+    <section id={id} className={`scroll-mt-16 px-5 py-9 sm:px-9 sm:py-11 ${className}`}>
       {children}
     </section>
   )

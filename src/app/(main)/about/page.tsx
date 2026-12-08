@@ -1,47 +1,47 @@
 import Aboutme from "@/app/components/Aboutme"
 import AboutTimeline from "@/app/components/AboutTimeline"
-import AboutSkills from "@/app/components/AboutSkills"
 import AboutEvent from "@/app/components/AboutEvent"
-import { GutterMascots } from "@/app/components/common/GutterMascots"
+import { PageHero } from "@/app/components/common/PageHero"
+import { SectionNav } from "@/app/components/common/SectionNav"
+
+/**
+ * 節の並び。横の目次と、各節の id の両方がここを見る。
+ * 技術（言語ごとの自己評価）の節は外した。何をどう使ったかは作品の側で見せる。
+ * 部品（AboutSkills）は残してあるので、戻すときはここと下に 1 行ずつ足す。
+ */
+const SECTIONS = [
+  { id: "intro", label: "自己紹介", en: "About" },
+  { id: "timeline", label: "経歴", en: "Timeline" },
+  { id: "event", label: "イベント", en: "Event" },
+]
 
 const AboutPage = () => {
   return (
-    <div className="paper relative min-h-screen pb-28">
-      {/* 本文の外側。セクションの区切りあたりに置く */}
-      <div className="relative mx-auto max-w-4xl">
-        <GutterMascots
-          /*
-            ここは節ごとの見出しから 4 羽外したぶん、余白側はそのまま残す
-            （ページが長いので、間が空きすぎると居なくなったように見える）。
-          */
-          items={[
-            { pose: "flying", side: "right", top: 100, width: 120 },
-            { pose: "guide", side: "left", top: 560, width: 130 },
-            { pose: "thinking", side: "right", top: 1100, width: 120 },
-            { pose: "celebrate", side: "left", top: 1700, width: 120 },
-          ]}
-        />
-      </div>
+    <div className="paper min-h-screen pb-28">
+      <div className="s-shell">
+        <PageHero title="About" sub="経歴" mascot="guide" />
 
-      {/* ページの表題。各セクションの見出しより 1 段大きく出す */}
-      <header className="mx-auto max-w-4xl px-5 pt-20 pb-10 sm:px-8">
-        <h1 className="font-display text-5xl leading-none font-bold tracking-tight text-ink sm:text-6xl">
-          About
-          <span className="mt-3 block text-[0.42em] font-black tracking-wider text-ink-2">
-            経歴とスキル
-          </span>
-        </h1>
-      </header>
+        {/*
+          左に目次、右に本文。目次は送っても付いてくる（sticky）。
+          狭い画面では目次を出さず、本文だけにする。
+        */}
+        <div className="grid gap-8 lg:grid-cols-[10rem_minmax(0,1fr)]">
+          <aside className="hidden lg:block">
+            <div className="sticky top-24">
+              <SectionNav items={SECTIONS} />
+            </div>
+          </aside>
 
-      {/*
-        **紙は 1 枚。** 節ごとに白い札を置くと、同じ箱が 4 つ縦に並ぶだけの
-        見た目になる。1 枚の紙に罫で区切って載せる。
-      */}
-      <div className="mx-auto max-w-4xl border border-line bg-white">
-        <Aboutme />
-        <AboutTimeline />
-        <AboutEvent />
-        <AboutSkills />
+          {/*
+            **紙は 1 枚。** 節ごとに白い札を置くと、同じ箱が 4 つ縦に並ぶだけの
+            見た目になる。1 枚の紙に罫で区切って載せる。
+          */}
+          <div className="border border-line bg-white">
+            <Aboutme />
+            <AboutTimeline />
+            <AboutEvent />
+          </div>
+        </div>
       </div>
     </div>
   )

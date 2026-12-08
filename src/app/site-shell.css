@@ -1,0 +1,541 @@
+/*
+ * 3 サイト共通の骨組み（www / blog / slides）。
+ *
+ * **3 つのリポジトリに同じファイルを置いている。** 直すときは 3 箇所とも直す。
+ *   portfolio/src/app/site-shell.css
+ *   blog/src/app/site-shell.css
+ *   slides/styles/site-shell.css
+ *
+ * ここが持つのは「どのサイトでも同じであるべきもの」だけ。
+ *   1. 面の幅（.s-shell）
+ *   2. 上の帯と引き出し（.s-band / .s-topbar / .s-drawer）
+ *   3. ページの表題（.s-hero）
+ *   4. 動き（.s-lift 触ったとき / .s-details 開閉）
+ *
+ * **送り（スクロール）に連動する動きは置かない。** 画面に入ったら出る、
+ * 送った量で動く、横に流れる、といった動きは読むのを邪魔するのでやめた。
+ * 開いたときに字がせり上がる動きも置かない。動くのは自分で触ったときだけ。
+ * 題も数字も大きくしすぎず、余白と罫で静かに見せる。
+ *
+ * 色と書体は足していない。各サイトが既に持っているトークンを読むだけ。
+ * 名前がサイトごとに違う（sky / accent、line / border）ので、ここで揃える。
+ *
+ * Tailwind を通さない slides でもそのまま使えるよう、素の CSS で書いてある。
+ */
+
+body {
+  --s-accent: var(--c-sky, var(--c-accent, #5bc5e8));
+  --s-accent-ink: var(--c-sky-ink, var(--c-accent-ink, #1b7ea3));
+  --s-accent-soft: var(--c-sky-soft, var(--c-accent-soft, #e6f6fc));
+  --s-line: var(--c-line, var(--c-border, #e4e7eb));
+  --s-band: var(--c-band, var(--c-cover-band, #cbe9f5));
+  --s-ink: var(--c-ink, #16191d);
+  --s-ink-2: var(--c-ink-2, #4b5563);
+  --s-ink-3: var(--c-ink-3, #8b949e);
+
+  --s-display: var(--font-space-grotesk, "Space Grotesk"), "Murecho", "M PLUS 2",
+    -apple-system, "Hiragino Sans", sans-serif;
+  --s-mono: var(--font-geist-mono, "Geist Mono"), "JetBrains Mono", ui-monospace,
+    "SF Mono", Menlo, monospace;
+
+  /* 面の幅。一覧もフッターもこれ 1 つ */
+  --s-w: 72rem;
+  --s-gutter: 1.25rem;
+
+  /* 動きの緩急。出だしが速く、終わりが静か。全部これで揃える */
+  --s-ease: cubic-bezier(0.22, 1, 0.36, 1);
+}
+
+@media (min-width: 640px) {
+  body {
+    --s-gutter: 2rem;
+  }
+}
+
+/* ---- 面 ----------------------------------------------------------- */
+
+.s-shell {
+  position: relative;
+  width: 100%;
+  max-width: var(--s-w);
+  margin-inline: auto;
+  padding-inline: var(--s-gutter);
+}
+
+/* ---- 上の帯 ------------------------------------------------------- */
+
+.s-band {
+  height: 6px;
+  background: linear-gradient(90deg, var(--s-band), var(--s-accent), var(--s-band));
+}
+
+.s-topbar {
+  position: sticky;
+  top: 0;
+  z-index: 30;
+  display: flex;
+  align-items: center;
+  gap: 12px;
+  height: 52px;
+  padding: 0 16px;
+  border-bottom: 1px solid var(--s-line);
+  background: color-mix(in srgb, #ffffff 86%, transparent);
+  -webkit-backdrop-filter: blur(10px) saturate(1.4);
+  backdrop-filter: blur(10px) saturate(1.4);
+}
+
+.s-burger {
+  display: flex;
+  flex: none;
+  align-items: center;
+  justify-content: center;
+  width: 32px;
+  height: 32px;
+  padding: 0;
+  border: 1px solid var(--s-line);
+  background: #ffffff;
+  color: var(--s-ink-2);
+  cursor: pointer;
+  transition: color 0.2s, border-color 0.2s;
+}
+.s-burger:hover {
+  border-color: var(--s-accent);
+  color: var(--s-accent-ink);
+}
+.s-burger span {
+  position: relative;
+  display: block;
+  width: 16px;
+  height: 9px;
+}
+.s-burger i {
+  position: absolute;
+  left: 0;
+  width: 100%;
+  height: 1px;
+  background: currentColor;
+  transform-origin: 0 50%;
+  transition: transform 0.3s var(--s-ease);
+}
+.s-burger i:nth-child(1) { top: 0; }
+.s-burger i:nth-child(2) { top: 4px; }
+.s-burger i:nth-child(3) { top: 8px; }
+/* 触ると真ん中だけ縮む。押せるものだと分かる */
+.s-burger:hover i:nth-child(2) {
+  transform: scaleX(0.6);
+}
+
+.s-mark {
+  flex: none;
+  font-family: var(--s-display);
+  font-size: 15px;
+  font-weight: 700;
+  letter-spacing: -0.01em;
+  color: var(--s-ink);
+  text-decoration: none;
+}
+.s-mark small {
+  margin-left: 8px;
+  font-family: var(--s-mono);
+  font-size: 10px;
+  font-weight: 400;
+  letter-spacing: 0.1em;
+  color: var(--s-ink-3);
+}
+
+.s-crumbs {
+  display: flex;
+  min-width: 0;
+  align-items: baseline;
+  gap: 8px;
+  font-family: var(--s-mono);
+  font-size: 11px;
+  color: var(--s-ink-3);
+}
+.s-crumbs > span {
+  display: flex;
+  min-width: 0;
+  align-items: baseline;
+  gap: 8px;
+}
+.s-crumbs :is(a, b) {
+  overflow: hidden;
+  font-weight: 400;
+  color: var(--s-ink-2);
+  text-decoration: none;
+  text-overflow: ellipsis;
+  white-space: nowrap;
+  transition: color 0.2s;
+}
+.s-crumbs a:hover {
+  color: var(--s-accent-ink);
+}
+
+/*
+ * このサイトの中のページ。帯の真ん中に並べる。
+ * 引き出しを開けなくても行き先が見えている方が、探さずに済む。
+ * 広い画面ではこちらを出して、三本線（引き出し）は隠す。
+ */
+.s-nav {
+  display: none;
+  position: absolute;
+  inset-block: 0;
+  left: 50%;
+  translate: -50% 0;
+}
+.s-nav a {
+  position: relative;
+  display: flex;
+  align-items: center;
+  padding: 0 14px;
+  font-size: 13px;
+  color: var(--s-ink-2);
+  text-decoration: none;
+  white-space: nowrap;
+  transition: color 0.2s;
+}
+.s-nav a:hover,
+.s-nav a[aria-current="page"] {
+  color: var(--s-ink);
+}
+.s-nav a[aria-current="page"]::after {
+  content: "";
+  position: absolute;
+  inset: auto 14px -1px 14px;
+  height: 2px;
+  background: var(--s-accent);
+}
+@media (min-width: 768px) {
+  .s-nav {
+    display: flex;
+  }
+  .s-burger {
+    display: none;
+  }
+  /* 真ん中の並びに重ならないよう、現在地は左の半分に収める */
+  .s-crumbs {
+    max-width: calc(50vw - 330px);
+  }
+}
+
+/*
+ * 3 サイトの行き来。**どのサイトでも同じ 3 つを同じ順で出す。**
+ * 引き出しを開けなくても、いまどのサイトにいて、隣に何があるかが分かる。
+ * 狭い画面では出さない（引き出しの中にある）。
+ */
+.s-sites {
+  display: none;
+  flex: none;
+  align-self: stretch;
+  margin-left: auto;
+}
+@media (min-width: 640px) {
+  .s-sites {
+    display: flex;
+  }
+}
+.s-sites a {
+  position: relative;
+  display: flex;
+  align-items: center;
+  padding: 0 12px;
+  font-family: var(--s-mono);
+  font-size: 11px;
+  letter-spacing: 0.06em;
+  color: var(--s-ink-3);
+  text-decoration: none;
+  transition: color 0.2s;
+}
+/* 現在地の芯。触ったときは左から伸びる */
+.s-sites a::after {
+  content: "";
+  position: absolute;
+  inset: auto 12px -1px 12px;
+  height: 2px;
+  background: var(--s-accent);
+  transform: scaleX(0);
+  transform-origin: 0 50%;
+  transition: transform 0.35s var(--s-ease);
+}
+.s-sites a:hover,
+.s-sites a[aria-current="page"] {
+  color: var(--s-accent-ink);
+}
+.s-sites a:hover::after,
+.s-sites a[aria-current="page"]::after {
+  transform: scaleX(1);
+}
+
+/* ---- 引き出し ----------------------------------------------------- */
+
+.s-veil {
+  position: fixed;
+  inset: 0;
+  z-index: 40;
+  padding: 0;
+  border: 0;
+  background: color-mix(in srgb, var(--s-ink) 22%, transparent);
+  cursor: pointer;
+  opacity: 0;
+  visibility: hidden;
+  transition: opacity 0.3s, visibility 0.3s;
+}
+.s-veil.is-open {
+  opacity: 1;
+  visibility: visible;
+}
+
+.s-drawer {
+  position: fixed;
+  inset-block: 0;
+  left: 0;
+  z-index: 50;
+  display: flex;
+  flex-direction: column;
+  width: 264px;
+  max-width: 86vw;
+  overflow-y: auto;
+  border-right: 1px solid var(--s-line);
+  background: #ffffff;
+  transform: translateX(-100%);
+  transition: transform 0.36s var(--s-ease);
+}
+.s-drawer.is-open {
+  transform: translateX(0);
+}
+
+.s-drawer-head {
+  display: flex;
+  align-items: center;
+  gap: 12px;
+  padding: 24px 20px 20px;
+}
+.s-drawer-head a {
+  font-family: var(--s-display);
+  font-size: 20px;
+  font-weight: 700;
+  letter-spacing: -0.02em;
+  color: var(--s-ink);
+  text-decoration: none;
+}
+/* 当たり判定を広げる。文字のままだと 13px 四方しか押せない */
+.s-drawer-head button {
+  display: flex;
+  align-items: center;
+  justify-content: center;
+  width: 36px;
+  height: 36px;
+  margin-left: auto;
+  padding: 0;
+  border: 0;
+  background: none;
+  font-family: var(--s-mono);
+  font-size: 15px;
+  color: var(--s-ink-3);
+  cursor: pointer;
+  transition: color 0.2s, transform 0.3s var(--s-ease);
+}
+.s-drawer-head button:hover {
+  color: var(--s-accent-ink);
+  transform: rotate(90deg);
+}
+
+.s-drawer-nav {
+  margin: 0;
+  padding: 0 12px;
+  list-style: none;
+}
+.s-drawer-nav a {
+  display: flex;
+  align-items: baseline;
+  justify-content: space-between;
+  gap: 12px;
+  padding: 8px 12px;
+  font-size: 14px;
+  color: var(--s-ink-2);
+  text-decoration: none;
+  transition: color 0.2s, background-color 0.2s;
+}
+.s-drawer-nav a small {
+  font-family: var(--s-mono);
+  font-size: 10px;
+  letter-spacing: 0.05em;
+  color: var(--s-ink-3);
+}
+.s-drawer-nav a:hover {
+  color: var(--s-accent-ink);
+}
+.s-drawer-nav a[aria-current="page"] {
+  background: var(--s-accent-soft);
+  color: var(--s-accent-ink);
+  font-weight: 900;
+}
+
+.s-drawer-sites {
+  margin-top: auto;
+  padding: 20px 24px;
+  border-top: 1px solid var(--s-line);
+}
+.s-drawer-sites p {
+  margin: 0;
+  font-family: var(--s-mono);
+  font-size: 10px;
+  letter-spacing: 0.1em;
+  color: var(--s-ink-3);
+}
+.s-drawer-sites ul {
+  display: grid;
+  gap: 6px;
+  margin: 10px 0 0;
+  padding: 0;
+  list-style: none;
+}
+.s-drawer-sites a {
+  font-family: var(--s-mono);
+  font-size: 11px;
+  letter-spacing: 0.05em;
+  color: var(--s-ink-3);
+  text-decoration: none;
+  transition: color 0.2s;
+}
+.s-drawer-sites a:hover {
+  color: var(--s-accent-ink);
+}
+
+/* 開いたら中身が 1 行ずつ遅れて入る */
+@keyframes s-slide-in {
+  from {
+    opacity: 0;
+    transform: translateX(-10px);
+  }
+}
+.s-drawer.is-open :is(.s-drawer-nav li, .s-drawer-sites) {
+  animation: s-slide-in 0.45s var(--s-ease) both;
+}
+.s-drawer.is-open .s-drawer-nav li:nth-child(1) { animation-delay: 0.06s; }
+.s-drawer.is-open .s-drawer-nav li:nth-child(2) { animation-delay: 0.1s; }
+.s-drawer.is-open .s-drawer-nav li:nth-child(3) { animation-delay: 0.14s; }
+.s-drawer.is-open .s-drawer-nav li:nth-child(4) { animation-delay: 0.18s; }
+.s-drawer.is-open .s-drawer-nav li:nth-child(n + 5) { animation-delay: 0.22s; }
+.s-drawer.is-open .s-drawer-sites { animation-delay: 0.26s; }
+
+/* ---- ページの表題 -------------------------------------------------- */
+/*
+ * どのページも同じ位置・同じ大きさで始める。
+ *   英字の題（Space Grotesk 700）→ 和文の副題（Murecho 900）→ 一行の添え書き
+ * 右にハヤブサを 1 羽だけ置く。
+ */
+
+.s-hero {
+  position: relative;
+  padding-block: clamp(3rem, 7vw, 5rem) clamp(2rem, 4vw, 3rem);
+}
+
+.s-title {
+  margin: 0;
+  font-family: var(--s-display);
+  /* 題は大きくしすぎない。落ち着いて読める大きさで止める */
+  font-size: clamp(2.25rem, 5vw, 3.25rem);
+  font-weight: 700;
+  line-height: 1.1;
+  letter-spacing: -0.02em;
+  color: var(--s-ink);
+}
+.s-title > span {
+  display: block;
+  margin-top: 0.6rem;
+  font-size: 0.4em;
+  font-weight: 900;
+  line-height: 1.3;
+  letter-spacing: 0.04em;
+  color: var(--s-ink-2);
+}
+
+.s-hero-meta {
+  margin: 1.25rem 0 0;
+  font-family: var(--s-mono);
+  font-size: 11px;
+  letter-spacing: 0.12em;
+  color: var(--s-ink-3);
+}
+
+.s-hero-mascot {
+  position: absolute;
+  right: 0;
+  bottom: clamp(1.25rem, 4vw, 2.75rem);
+  width: clamp(64px, 8vw, 96px);
+  height: auto;
+  pointer-events: none;
+  user-select: none;
+}
+/* ---- 動き --------------------------------------------------------- */
+
+/*
+ * 触ると紙が 1 枚めくれたように持ち上がる。
+ * 角を丸めない・ぼかした影を使わない、という約束のまま、ずらした面で厚みを出す。
+ */
+.s-lift {
+  transition: transform 0.3s var(--s-ease), box-shadow 0.3s var(--s-ease), border-color 0.2s;
+}
+@media (hover: hover) {
+  .s-lift:hover {
+    border-color: var(--s-accent);
+    box-shadow: 3px 3px 0 var(--s-band);
+    transform: translate(-1px, -1px);
+  }
+}
+.s-lift:focus-visible {
+  border-color: var(--s-accent);
+  box-shadow: 3px 3px 0 var(--s-band);
+  outline: none;
+  transform: translate(-1px, -1px);
+}
+
+/* 中の絵は枠からはみ出さずに少し寄る */
+.s-zoom {
+  overflow: hidden;
+}
+.s-zoom img {
+  transition: transform 0.6s var(--s-ease);
+}
+@media (hover: hover) {
+  :is(.s-lift, .s-zoom-on):hover .s-zoom img {
+    transform: scale(1.02);
+  }
+}
+
+/* 開閉（details）。高さを伸び縮みさせる。対応していないブラウザではぱっと開く */
+@supports (interpolate-size: allow-keywords) {
+  .s-details {
+    interpolate-size: allow-keywords;
+  }
+  .s-details::details-content {
+    block-size: 0;
+    overflow: clip;
+    opacity: 0;
+    transition: block-size 0.4s var(--s-ease), opacity 0.3s, content-visibility 0.4s allow-discrete;
+  }
+  .s-details[open]::details-content {
+    block-size: auto;
+    opacity: 1;
+  }
+}
+
+@media (prefers-reduced-motion: reduce) {
+  .s-drawer.is-open :is(.s-drawer-nav li, .s-drawer-sites) {
+    animation: none;
+  }
+  .s-drawer,
+  .s-veil,
+  .s-lift,
+  .s-zoom img,
+  .s-burger i,
+  .s-sites a::after,
+  .s-details::details-content {
+    transition: none;
+  }
+  .s-lift:hover,
+  .s-lift:focus-visible {
+    transform: none;
+  }
+}

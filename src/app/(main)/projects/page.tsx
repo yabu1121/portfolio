@@ -1,8 +1,9 @@
-import Thumbnail from "@/app/components/Thumbnail";
+import Link from "next/link";
+import Thumbnail, { ThumbnailIcon } from "@/app/components/Thumbnail";
 import { TechByKind } from "@/app/components/common/TechByKind";
 import CommonButton from "@/app/components/common/CommonButton";
 import { sortProjectsForPortfolio } from "@/app/utils/projectOrder";
-import { GutterMascots } from "@/app/components/common/GutterMascots";
+import { PageHero } from "@/app/components/common/PageHero";
 import { listWorks } from "@/lib/works";
 
 /*
@@ -24,74 +25,88 @@ const ProjectsPage = async () => {
 
   return (
     <div className="paper min-h-screen pb-28">
-      <div className="relative mx-auto w-full max-w-5xl px-5 pt-20">
-        <GutterMascots
-          from="2xl"
-          /* 置く数は控えめに。多いほど飾りに見えて、1 羽ごとの効き目が落ちる */
-          items={[
-            { pose: "guide", side: "left", top: 80, width: 150 },
-            { pose: "coding", side: "right", top: 620, width: 120 },
-          ]}
+      {/* このページだけ面を広げる。表紙を大きく見せるため */}
+      <div className="s-shell [--s-w:80rem]">
+        <PageHero
+          title="Projects"
+          sub="作品"
+          meta={`${String(orderedWorks.length).padStart(2, "0")} WORKS`}
+          mascot="coding"
         />
 
-        <header className="relative pb-12">
-          <h1 className="font-display text-5xl leading-none font-bold tracking-tight text-ink sm:text-6xl">
-            Projects
-            <span className="mt-3 block text-[0.42em] font-black tracking-wider text-ink-2">
-              作品
-            </span>
-          </h1>
-        </header>
 
         {/*
-          2 列。1 枚ずつ縦に積むと 6 件で 3400px になり、下の作品まで
-          画面を送り続けることになる。
+          **1 作品ずつ、見開きで見せる。** 左に表紙、右に文。罫で区切って縦に積む。
+          格子に小さく並べると、どれも同じ重さの札になって、何を作ったのかが
+          絵から伝わらない。かといって画面の端まで敷くと大きすぎた。
+          このページだけ面を広げて（80rem）、表紙に 6 割ほどを渡す。
+
+          **表紙は必ず左、文は必ず右。** 左右を交互に入れ替えると、次の作品の
+          題がどこに来るのかを毎回探すことになる。出てくる動きも付けていない。
         */}
-        <ul className="grid gap-5 lg:grid-cols-2">
-          {orderedWorks.map((project) => (
+        <ol>
+        {orderedWorks.map((project, index) => {
+          const detail = `/projects/${project.id}/detail`;
+          /* 行き先があるものだけ出す。押せないボタンを並べると、どれが押せるのか探すことになる */
+          const outs = [
+            { text: "source", link: project.githubUrl },
+            { text: "lp", link: project.lpSiteUrl },
+            { text: "site", link: project.siteUrl },
+          ].filter((out) => out.link);
+
+          return (
             <li
               key={project.id}
-              className="flex flex-col border border-line bg-white transition-colors hover:border-sky"
+              className="grid items-center gap-8 border-t border-line py-12 lg:grid-cols-[minmax(0,1.55fr)_minmax(0,1fr)] lg:gap-14 lg:py-16"
             >
-              <div className="flex shrink-0 justify-center border-b border-line p-5 pt-7">
-                <Thumbnail
-                  url={project.thumbnail}
-                  altText={project.title}
-                  icon={project.miniThumbnail}
-                />
-              </div>
+              {/* 表紙。押すと詳細へ */}
+              <Link
+                href={detail}
+                aria-label={`${project.title} の詳細`}
+                className="s-zoom-on s-lift relative block border border-line bg-white"
+              >
+                <span className="s-zoom block">
+                  <Thumbnail url={project.thumbnail} altText={project.title} bleed />
+                </span>
+                {project.miniThumbnail && <ThumbnailIcon src={project.miniThumbnail} />}
+              </Link>
 
-              <div className="flex flex-1 flex-col p-6 sm:p-7">
-                <div className="flex items-start justify-between gap-4">
-                  <h2 className="font-display text-xl font-black tracking-tight text-ink">
-                    {project.title}
-                  </h2>
-                  <span className="shrink-0 bg-sky-soft px-2 py-0.5 font-mono text-[10px] tracking-wider text-sky-ink">
+              <div>
+                <div className="flex items-center gap-3">
+                  <span className="font-mono text-[13px] tabular-nums text-sky-ink">
+                    {String(index + 1).padStart(2, "0")}
+                  </span>
+                  <span className="bg-sky-soft px-2 py-0.5 font-mono text-[10px] tracking-wider text-sky-ink">
                     {(project.category || "General").toUpperCase()}
                   </span>
                 </div>
 
-                <p className="mt-4 line-clamp-3 text-[14px] leading-relaxed text-ink-2">
+                <h2 className="mt-4 font-display text-[28px] leading-snug font-black tracking-tight text-ink sm:text-4xl">
+                  <Link href={detail} className="transition-colors hover:text-sky-ink">
+                    {project.title}
+                  </Link>
+                </h2>
+
+                <p className="mt-5 line-clamp-4 text-[15px] leading-[1.9] text-ink-2">
                   {project.description}
                 </p>
 
                 {/* 使った技術。役割ごとにまとめる。何にどう使ったかは詳細ページ */}
-                <div className="mt-auto pt-6">
+                <div className="mt-7">
                   <TechByKind techs={project.techs} />
                 </div>
 
-                <div className="mt-6 flex flex-wrap items-center justify-between gap-x-5 gap-y-3 border-t border-line pt-5">
-                  <div className="flex flex-wrap gap-2">
-                    <CommonButton variant="outline" link={project.githubUrl} text="source" />
-                    <CommonButton variant="outline" link={project.lpSiteUrl} text="lp" />
-                    <CommonButton variant="outline" link={project.siteUrl} text="site" />
-                  </div>
-                  <CommonButton link={`/projects/${project.id}/detail`} text="詳細" />
+                <div className="mt-7 flex flex-wrap items-center gap-2 border-t border-line pt-5">
+                  <CommonButton link={detail} text="詳細 →" className="mr-auto" />
+                  {outs.map((out) => (
+                    <CommonButton key={out.text} variant="outline" link={out.link} text={out.text} />
+                  ))}
                 </div>
               </div>
             </li>
-          ))}
-        </ul>
+          );
+        })}
+        </ol>
       </div>
     </div>
   );

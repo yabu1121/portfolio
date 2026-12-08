@@ -22,7 +22,7 @@ const Label = ({ children }: { children: React.ReactNode }) => (
 
 const SiteFooter = () => (
   <footer className="mt-24 border-t border-line">
-    <div className="mx-auto max-w-5xl px-5 pt-12 pb-24 md:pb-12">
+    <div className="s-shell pt-12 pb-12">
       <div className="grid gap-10 sm:grid-cols-[1fr_auto_auto] sm:gap-14">
         {/* 誰の場所なのか。ここだけ字を大きくする */}
         <div className="max-w-xs">

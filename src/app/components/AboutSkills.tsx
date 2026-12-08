@@ -12,7 +12,7 @@ const AboutSkills = async () => {
   const languages = (await listSkills()).filter((s) => isLanguage(s.kind));
 
   return (
-    <Section className="border-t border-line">
+    <Section id="skills" className="border-t border-line">
       <SectionHead
         en="Skills"
         title="技術"

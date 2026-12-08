@@ -1,7 +1,7 @@
 import { readFile } from 'node:fs/promises'
 import { join } from 'node:path'
 import type { Metadata } from 'next'
-import { GutterMascots } from '@/app/components/common/GutterMascots'
+import { PageHero } from '@/app/components/common/PageHero'
 import { FONTS, OFL_URL, oflHref } from './fonts'
 import data from './summary.json'
 
@@ -57,19 +57,18 @@ export default async function LicensesPage() {
 
   return (
     <div className="paper min-h-screen">
-      <section className="relative mx-auto w-full max-w-3xl px-5 pt-24 pb-28">
-        <GutterMascots items={[{ pose: 'thinking', side: 'left', top: 120, width: 120 }]} />
-
-        <header>
-          <p className="font-mono text-[11px] tracking-widest text-ink-3">LICENSES</p>
-          <h1 className="mt-2 font-display text-4xl font-bold tracking-tight">ライセンス</h1>
-          <p className="mt-4 max-w-xl text-[14px] leading-relaxed text-ink-2">
+      <section className="s-shell pb-28">
+        <PageHero title="Licenses" sub="ライセンス" mascot="thinking">
+          <p className="mt-5 max-w-xl text-[14px] leading-relaxed text-ink-2">
             このサイト（www / blog / slides）が配っている書体とソフトウェアの表記です。
           </p>
-        </header>
+        </PageHero>
+
+        {/* 読みものなので、行が長くなりすぎない幅で止める */}
+        <div className="max-w-3xl">
 
         {/* 書体 */}
-        <section className="mt-16">
+        <section>
           <h2 className="font-mono text-[10px] tracking-widest text-ink-3">FONTS</h2>
           <p className="mt-3 text-[13px] leading-relaxed text-ink-2">
             いずれも{' '}
@@ -142,6 +141,7 @@ export default async function LicensesPage() {
             </a>
           </p>
         </section>
+        </div>
       </section>
     </div>
   )

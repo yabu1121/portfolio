@@ -2,16 +2,15 @@ type ProjectWithTitle = {
   title: string;
 };
 
-// 採用担当者に見てほしい順番。
-// 公開済みのプロダクト → 技術的な旗艦 → ローンチ予定 → 学習プロジェクトの順にする。
+// 見てほしい順番。
+// バックエンドの本命 → インフラ・ML をつないだもの → このサイト → 公開して動いているもの。
+// 2026-12-09 に 4 本へ絞った（Hate AI・expense-api・kakeibo・Kinga!!・mygit は外した）。
+// ここに無い題は、この後ろに題の順で並ぶ。
 const PROJECT_PRIORITY: Record<string, number> = {
-  "Hate AI": 0,
-  "expense-api": 1,
-  "questionapp": 2,
-  "kakeibo（家計簿育成アプリ）": 3,
-  "Kinga!!": 4,
-  "Portfolio": 5,
-  "mygit": 6,
+  "questionapp": 0,
+  "mlops": 1,
+  "Portfolio": 2,
+  "スマートカフェ": 3,
 };
 
 export const sortProjectsForPortfolio = <T extends ProjectWithTitle>(

@@ -1,5 +1,5 @@
 import type { Metadata } from 'next'
-import { GutterMascots } from '@/app/components/common/GutterMascots'
+import { PageHero } from '@/app/components/common/PageHero'
 
 export const metadata: Metadata = {
   title: 'cookie とデータの扱い',
@@ -21,20 +21,18 @@ const Row = ({ label, children }: { label: string; children: React.ReactNode }) 
 
 const PrivacyPage = () => (
   <div className="paper min-h-screen">
-    <section className="relative mx-auto w-full max-w-3xl px-5 pt-24 pb-28">
-      <GutterMascots items={[{ pose: 'guide', side: 'left', top: 120, width: 120 }]} />
-
-      <header>
-        <p className="font-mono text-[11px] tracking-widest text-ink-3">PRIVACY</p>
-        <h1 className="mt-2 font-display text-4xl font-bold tracking-tight">cookie とデータの扱い</h1>
-        <p className="mt-4 max-w-xl text-[14px] leading-relaxed text-ink-2">
+    <section className="s-shell pb-28">
+      <PageHero title="Privacy" sub="cookie とデータの扱い" mascot="guide">
+        <p className="mt-5 max-w-xl text-[14px] leading-relaxed text-ink-2">
           個人のサイトです。広告は出していません。自分で数えているものと、
           配信元（Vercel）の計測だけが入っています。置いているもの、数えているものを
           そのまま書きます。
         </p>
-      </header>
+      </PageHero>
 
-      <section className="mt-14">
+      {/* 読みものなので、行が長くなりすぎない幅で止める */}
+      <div className="max-w-3xl">
+      <section>
         <h2 className="font-mono text-[10px] tracking-widest text-ink-3">COOKIE</h2>
         <dl className="mt-4">
           <Row label="y4bu_consent">
@@ -109,6 +107,7 @@ const PrivacyPage = () => (
           どちらも仕組み上アクセスログを持ちますが、こちらから解析のために取り出してはいません。
         </p>
       </section>
+      </div>
     </section>
   </div>
 )

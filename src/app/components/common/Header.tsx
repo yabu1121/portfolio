@@ -10,11 +10,11 @@ import { SITES } from "@/app/utils/siteFooter"
 /*
  * 上の細い帯。4 つのアプリ（www / blog / slides / admin）で同じ形にしている。
  *
- *   [☰] hayato y4bu.net  / 経歴
+ *   [☰] hayato y4bu.net  / 経歴                portfolio  blog  slides
  *
- * **行き先は引き出しに畳む。** 横に並べると、ページが増えるたびに帯が
- * 混んでいくし、サイトごとに並ぶ数が違うと「同じ帯」に見えない。
- * 帯に出すのは、いまどこにいるかだけにする。
+ * **広い画面では行き先を帯に出す。** 真ん中にこのサイトのページ、右に
+ * 3 サイトの切り替え。引き出しに畳むと、開けるまで何があるか分からない。
+ * 狭い画面だけ三本線の引き出しに畳む。
  *
  * 別サイト（blog / slides）は引き出しの中で区切ってから出す。同じ重さで
  * 並べると、押した先でヘッダーの中身が変わる理由が分からなくなる。
@@ -97,119 +97,113 @@ const Header = () => {
   return (
     <>
       {/* 空色の帯。スライドの表紙の外周と同じ */}
-      <div className="h-1.5 w-full bg-[linear-gradient(90deg,var(--c-band),var(--c-sky),var(--c-band))]" />
+      <div className="s-band" />
 
-      <header className="sticky top-0 z-30 flex items-center gap-3 border-b border-line bg-white/90 px-4 py-2.5 backdrop-blur">
+      {/* 見た目は site-shell.css。blog / slides と同じクラスで組んでいる */}
+      <header className="s-topbar">
         <button
           type="button"
           onClick={() => setOpen(true)}
           aria-label="メニューを開く"
           aria-expanded={open}
-          className="flex size-8 items-center justify-center border border-line text-ink-2 transition-colors hover:border-sky hover:text-sky-ink"
+          className="s-burger"
         >
-          <span aria-hidden className="relative block h-[9px] w-4">
-            <span className="absolute inset-x-0 top-0 h-px bg-current" />
-            <span className="absolute inset-x-0 top-1 h-px bg-current" />
-            <span className="absolute inset-x-0 top-2 h-px bg-current" />
+          <span aria-hidden>
+            <i />
+            <i />
+            <i />
           </span>
         </button>
 
-        <Link href="/" className="shrink-0 font-display text-[15px] font-bold tracking-tight text-ink">
+        <Link href="/" className="s-mark">
           hayato
-          <span className="ml-2 font-mono text-[10px] font-normal tracking-widest text-ink-3">
-            y4bu.net
-          </span>
+          <small>y4bu.net</small>
         </Link>
 
-        <nav
-          aria-label="現在地"
-          className="flex min-w-0 items-baseline gap-2 font-mono text-[11px] text-ink-3"
-        >
+        <nav aria-label="現在地" className="s-crumbs">
           {crumbs.map((crumb, index) => (
-            <span key={`${crumb.label}-${index}`} className="flex min-w-0 items-baseline gap-2">
+            <span key={`${crumb.label}-${index}`}>
               <span aria-hidden>/</span>
-              {crumb.href ? (
-                <Link
-                  href={crumb.href}
-                  className="truncate text-ink-2 transition-colors hover:text-sky-ink"
-                >
-                  {crumb.label}
-                </Link>
-              ) : (
-                <span className="truncate text-ink-2">{crumb.label}</span>
-              )}
+              {crumb.href ? <Link href={crumb.href}>{crumb.label}</Link> : <b>{crumb.label}</b>}
             </span>
           ))}
         </nav>
+
+        {/* このサイトのページ。広い画面では帯の真ん中に出す（狭い画面は引き出し） */}
+        <nav aria-label="ページ" className="s-nav">
+          {links
+            .filter((item) => item.link !== "/")
+            .map((item) => (
+              <Link
+                key={item.id}
+                href={hrefOf(item.link)}
+                aria-current={isActive(item.link) ? "page" : undefined}
+              >
+                {item.topic}
+              </Link>
+            ))}
+        </nav>
+
+        {/* 3 サイトの行き来。どのサイトでも同じ並びで出す */}
+        <nav aria-label="サイト" className="s-sites">
+          {SITES.map((site) =>
+            site.internal ? (
+              <Link key={site.label} href={site.href} aria-current="page">
+                {site.label}
+              </Link>
+            ) : (
+              <a key={site.label} href={site.href}>
+                {site.label}
+              </a>
+            ),
+          )}
+        </nav>
       </header>
 
-      {/* 外を押しても閉じる */}
-      {open && (
-        <button
-          type="button"
-          aria-label="メニューを閉じる"
-          onClick={() => setOpen(false)}
-          className="fixed inset-0 z-40 bg-ink/20"
-        />
-      )}
+      {/* 外を押しても閉じる。閉じているときは透明にして押せなくしてある */}
+      <button
+        type="button"
+        aria-label="メニューを閉じる"
+        tabIndex={open ? 0 : -1}
+        onClick={() => setOpen(false)}
+        className={`s-veil ${open ? "is-open" : ""}`}
+      />
 
       {/*
         閉じているときは inert にする。画面の外に出しているだけなので、
         そうしないと Tab で見えないリンクに入ってしまう。
       */}
-      <nav
-        inert={!open}
-        className={`fixed inset-y-0 left-0 z-50 flex w-60 flex-col overflow-y-auto border-r border-line bg-white transition-transform duration-200 ${
-          open ? "translate-x-0" : "-translate-x-full"
-        }`}
-      >
-        <div className="flex items-center gap-3 px-5 pt-6 pb-5">
-          <Link
-            href="/"
-            onClick={() => setOpen(false)}
-            className="font-display text-xl font-bold tracking-tight text-ink"
-          >
+      <nav inert={!open} className={`s-drawer ${open ? "is-open" : ""}`}>
+        <div className="s-drawer-head">
+          <Link href="/" onClick={() => setOpen(false)}>
             hayato
           </Link>
-          <button
-            type="button"
-            onClick={() => setOpen(false)}
-            aria-label="メニューを閉じる"
-            className="ml-auto flex size-9 items-center justify-center font-mono text-[15px] text-ink-3 transition-colors hover:text-sky-ink"
-          >
+          <button type="button" onClick={() => setOpen(false)} aria-label="メニューを閉じる">
             ✕
           </button>
         </div>
 
-        <ul className="space-y-0.5 px-3">
+        <ul className="s-drawer-nav">
           {links.map((item) => (
             <li key={item.id}>
               <Link
                 href={hrefOf(item.link)}
                 onClick={() => setOpen(false)}
-                className={`flex items-baseline justify-between gap-3 px-3 py-2 text-[14px] transition-colors ${
-                  isActive(item.link)
-                    ? "bg-sky-soft font-black text-sky-ink"
-                    : "text-ink-2 hover:text-sky-ink"
-                }`}
+                aria-current={isActive(item.link) ? "page" : undefined}
               >
                 <span>{item.topic}</span>
-                <span className="font-mono text-[10px] tracking-wider text-ink-3">
-                  {item.link === "/" ? "/" : `/${item.link}`}
-                </span>
+                <small>{item.link === "/" ? "/" : `/${item.link}`}</small>
               </Link>
             </li>
           ))}
         </ul>
 
-        <div className="mt-auto border-t border-line px-6 py-5">
-          <p className="font-mono text-[10px] tracking-widest text-ink-3">OTHER SITES</p>
-          <ul className="mt-2.5 space-y-1.5 font-mono text-[11px] tracking-wider text-ink-3">
+        <div className="s-drawer-sites">
+          <p>OTHER SITES</p>
+          <ul>
             {otherSites.map((site) => (
               <li key={site.label}>
-                <a href={site.href} className="transition-colors hover:text-sky-ink">
-                  {site.label} ↗
-                </a>
+                <a href={site.href}>{site.label} ↗</a>
               </li>
             ))}
           </ul>

@@ -3,7 +3,7 @@
 import { useRouter } from "next/navigation"
 import { useRef, useState } from "react"
 import { toast } from "sonner"
-import { GutterMascots } from "@/app/components/common/GutterMascots"
+import { PageHero } from "@/app/components/common/PageHero"
 
 /*
  * お問い合わせ。見た目は slides / blog と同じ言語に寄せている。
@@ -69,25 +69,22 @@ const ContactPage = () => {
 
   return (
     <div className="paper min-h-screen">
-      <div className="relative mx-auto w-full max-w-2xl px-5 pt-24 pb-28">
-        <GutterMascots
-          items={[{ pose: "wave", side: "right", top: 80, width: 130 }]}
-        />
+      <div className="s-shell pb-28">
+        <PageHero title="Contact" sub="お問い合わせ" mascot="wave" />
 
-        <header className="relative pb-12">
-          <h1 className="font-display text-5xl leading-none font-bold tracking-tight text-ink sm:text-6xl">
-            Contact
-            <span className="mt-3 block text-[0.42em] font-black tracking-wider text-ink-2">
-              お問い合わせ
-            </span>
-          </h1>
-          <p className="mt-5 text-[13px] leading-relaxed text-ink-2">
+        {/*
+          左に添え書き、右にフォーム。フォームだけを真ん中に細く置くと、
+          他のページと題の位置がずれるので、面の幅は揃えて中を 2 つに割る。
+        */}
+        <div className="grid gap-10 lg:grid-cols-[minmax(0,20rem)_minmax(0,1fr)] lg:gap-16">
+        <div>
+          <p className="text-[14px] leading-[1.9] text-ink-2">
             作品や技術の話、インターンのご相談など、なんでもどうぞ。
             いただいたメールアドレスに返信します。
           </p>
-        </header>
+        </div>
 
-        <form className="grid gap-6 border border-line bg-white p-6 sm:p-8" onSubmit={handleSubmit}>
+        <form className="relative grid gap-6 border border-line bg-white p-6 sm:p-8" onSubmit={handleSubmit}>
           <div>
             <label htmlFor="name" className={label}>NAME</label>
             <input
@@ -146,13 +143,14 @@ const ContactPage = () => {
             <button
               type="submit"
               disabled={sending}
-              className="bg-sky-ink px-7 py-2.5 font-mono text-[12px] tracking-wider text-white transition-opacity hover:opacity-85 disabled:opacity-50"
+              className="group bg-sky-ink px-7 py-2.5 font-mono text-[12px] tracking-wider text-white transition-opacity hover:opacity-85 disabled:opacity-50"
             >
               {sending ? 'SENDING...' : 'SEND'}
             </button>
             <span className="font-mono text-[11px] text-ink-3">返信は数日以内に</span>
           </div>
         </form>
+        </div>
       </div>
     </div>
   )

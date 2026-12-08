@@ -12,7 +12,7 @@ const AboutEvent = async () => {
   const years = Object.keys(byYear).sort()
 
   return (
-    <Section className="border-t border-line">
+    <Section id="event" className="border-t border-line">
       <SectionHead en="Event" title="イベント" note="参加・登壇してきたもの" />
 
       {/*
