@@ -39,7 +39,8 @@ const ProjectsPage = async () => {
           **1 作品ずつ、見開きで見せる。** 左に表紙、右に文。罫で区切って縦に積む。
           格子に小さく並べると、どれも同じ重さの札になって、何を作ったのかが
           絵から伝わらない。かといって画面の端まで敷くと大きすぎた。
-          このページだけ面を広げて（80rem）、表紙に 6 割ほどを渡す。
+          このページだけ面を広げて（80rem）、表紙に 5 割強を渡す。
+          （6 割にしていたときは 1 作品で画面 1 枚を超え、4 本見るのに送りが長かった）
 
           **表紙は必ず左、文は必ず右。** 左右を交互に入れ替えると、次の作品の
           題がどこに来るのかを毎回探すことになる。出てくる動きも付けていない。
@@ -57,7 +58,7 @@ const ProjectsPage = async () => {
           return (
             <li
               key={project.id}
-              className="grid items-center gap-8 border-t border-line py-12 lg:grid-cols-[minmax(0,1.55fr)_minmax(0,1fr)] lg:gap-14 lg:py-16"
+              className="grid items-start gap-8 border-t border-line py-10 lg:grid-cols-[minmax(0,1.2fr)_minmax(0,1fr)] lg:gap-12 lg:py-12"
             >
               {/* 表紙。押すと詳細へ */}
               <Link
@@ -81,22 +82,23 @@ const ProjectsPage = async () => {
                   </span>
                 </div>
 
-                <h2 className="mt-4 font-display text-[28px] leading-snug font-black tracking-tight text-ink sm:text-4xl">
+                <h2 className="mt-3 font-display text-[26px] leading-snug font-black tracking-tight text-ink sm:text-[32px]">
                   <Link href={detail} className="transition-colors hover:text-sky-ink">
                     {project.title}
                   </Link>
                 </h2>
 
-                <p className="mt-5 line-clamp-4 text-[15px] leading-[1.9] text-ink-2">
+                {/* 要約は 3 行まで。続きは詳細ページ */}
+                <p className="mt-4 line-clamp-3 max-w-[36rem] text-[14px] leading-[1.9] text-ink-2">
                   {project.description}
                 </p>
 
                 {/* 使った技術。役割ごとにまとめる。何にどう使ったかは詳細ページ */}
-                <div className="mt-7">
+                <div className="mt-6">
                   <TechByKind techs={project.techs} />
                 </div>
 
-                <div className="mt-7 flex flex-wrap items-center gap-2 border-t border-line pt-5">
+                <div className="mt-6 flex flex-wrap items-center gap-2 border-t border-line pt-5">
                   <CommonButton link={detail} text="詳細 →" className="mr-auto" />
                   {outs.map((out) => (
                     <CommonButton key={out.text} variant="outline" link={out.link} text={out.text} />

@@ -75,6 +75,13 @@ export const works = pgTable('works', {
   thumbnail: varchar('thumbnail', { length: 255 }),
   miniThumbnail: varchar('mini_thumbnail', { length: 255 }),
   category: varchar('category', { length: 50 }),
+  /*
+   * 構成図。詳細ページの「構成」に 1 枚だけ出す。
+   * メディア（画面の写真）とは役目が違うので混ぜない。
+   * architectureNote は図の下に添える説明（任意）。
+   */
+  architectureUrl: varchar('architecture_url', { length: 500 }),
+  architectureNote: text('architecture_note'),
   createdAt: timestamp('created_at', { withTimezone: true }).defaultNow().notNull(),
   updatedAt: timestamp('updated_at', { withTimezone: true }).defaultNow().notNull().$onUpdate(() => new Date()),
 });
