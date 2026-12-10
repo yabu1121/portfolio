@@ -62,16 +62,39 @@ body {
   padding-inline: var(--s-gutter);
 }
 
+/*
+ * 一覧だけは画面いっぱいに使う。格子とのぞき窓を並べるので、72rem では
+ * 窮屈になる。本文のページは読む幅を守るため .s-shell のまま。
+ */
+.s-shell.s-wide {
+  /* 左右の余白。右端まで伸ばす面（一覧ののぞき窓）が打ち消しに使う */
+  --s-pad: var(--s-gutter);
+  max-width: none;
+  padding-inline: var(--s-pad);
+}
+@media (min-width: 1280px) {
+  .s-shell.s-wide {
+    --s-pad: 3.5rem;
+  }
+}
+
 /* ---- 上の帯 ------------------------------------------------------- */
 
+/*
+ * 帯もヘッダーと一緒に上に留める。帯だけ流れると、送った分だけ
+ * ヘッダーが 6px せり上がって見える。
+ */
 .s-band {
+  position: sticky;
+  top: 0;
+  z-index: 31;
   height: 6px;
   background: linear-gradient(90deg, var(--s-band), var(--s-accent), var(--s-band));
 }
 
 .s-topbar {
   position: sticky;
-  top: 0;
+  top: 6px;
   z-index: 30;
   display: flex;
   align-items: center;
