@@ -5,12 +5,14 @@ type ProjectWithTitle = {
 // 見てほしい順番。
 // バックエンドの本命 → インフラ・ML をつないだもの → このサイト → 公開して動いているもの。
 // 2026-12-09 に 4 本へ絞った（Hate AI・expense-api・kakeibo・Kinga!!・mygit は外した）。
+// 2026-12-10 に cool を足して先頭にした。
 // ここに無い題は、この後ろに題の順で並ぶ。
 const PROJECT_PRIORITY: Record<string, number> = {
-  "questionapp": 0,
-  "mlops": 1,
-  "Portfolio": 2,
-  "スマートカフェ": 3,
+  "cool": 0,
+  "questionapp": 1,
+  "mlops": 2,
+  "Portfolio": 3,
+  "スマートカフェ": 4,
 };
 
 export const sortProjectsForPortfolio = <T extends ProjectWithTitle>(
