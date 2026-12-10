@@ -107,6 +107,29 @@ const escapeHtml = (value: string) =>
     ({ "&": "&amp;", "<": "&lt;", ">": "&gt;", '"': "&quot;", "'": "&#39;" })[char] as string,
   );
 
+/*
+ * Slack にも知らせる。**届かなくても問い合わせは失敗にしない。**
+ * メールが本筋で、Slack は気づくための合図。
+ *
+ * Slack の書式で < > & は意味を持つ（<!channel> で全員に通知、<url|文字> で偽のリンク）。
+ * 本文は必ず無害な形に変えてから送る。
+ */
+const slackSafe = (value: string) => value.replace(/&/g, "&amp;").replace(/</g, "&lt;").replace(/>/g, "&gt;");
+
+const notifySlack = async (name: string, email: string, content: string) => {
+  const hook = process.env.SLACK_WEBHOOK_URL;
+  if (!hook) return;
+  await fetch(hook, {
+    method: "POST",
+    headers: { "Content-Type": "application/json" },
+    body: JSON.stringify({
+      text: `*ポートフォリオに問い合わせ*\n${slackSafe(content)}\n\n名前: ${slackSafe(name)}\nメール: ${slackSafe(email)}`,
+      unfurl_links: false,
+      unfurl_media: false,
+    }),
+  }).catch((error) => console.error("Slack に送れませんでした", error));
+};
+
 const handlePost = async (request: Request): Promise<Response> => {
   const settings = config();
   if (!settings) {
@@ -174,6 +197,8 @@ const handlePost = async (request: Request): Promise<Response> => {
         <p>${escapeHtml(content).replace(/\n/g, "<br>")}</p>
       `,
     });
+
+    await notifySlack(name, email, content);
 
     return Response.json({ success: true, message: "送信が完了しました" }, { status: 200 });
   } catch (error) {
