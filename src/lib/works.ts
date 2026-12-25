@@ -24,6 +24,7 @@ export const listWorks = async () => {
       githubUrl: works.githubUrl,
       lpSiteUrl: works.lpSiteUrl,
       siteUrl: works.siteUrl,
+      appStoreUrl: works.appStoreUrl,
       createdAt: works.createdAt,
     })
     .from(works)

@@ -189,6 +189,7 @@ export const linkRouter = createTRPCRouter({
              where github_url = ${input.url}
                 or lp_site_url = ${input.url}
                 or site_url = ${input.url}
+                or app_store_url = ${input.url}
            )
         limit 1`);
       const rows = Array.isArray(found) ? found : ((found as { rows?: unknown[] }).rows ?? []);

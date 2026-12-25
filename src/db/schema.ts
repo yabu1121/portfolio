@@ -72,6 +72,7 @@ export const works = pgTable('works', {
   githubUrl: varchar('github_url', { length: 255 }),
   lpSiteUrl: varchar('lp_site_url', { length: 255 }),
   siteUrl: varchar('site_url', { length: 255 }),
+  appStoreUrl: varchar('app_store_url', { length: 255 }),
   thumbnail: varchar('thumbnail', { length: 255 }),
   miniThumbnail: varchar('mini_thumbnail', { length: 255 }),
   category: varchar('category', { length: 50 }),

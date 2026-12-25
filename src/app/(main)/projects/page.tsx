@@ -53,6 +53,7 @@ const ProjectsPage = async () => {
             { text: "source", link: project.githubUrl },
             { text: "lp", link: project.lpSiteUrl },
             { text: "site", link: project.siteUrl },
+            { text: "app store", link: project.appStoreUrl },
           ].filter((out) => out.link);
 
           return (

@@ -74,6 +74,7 @@ const ProjectDetail = async ({ params }: PageProps<'/projects/[id]/detail'>) => 
   // 動いているものを先に。サイトがあればそれを主（塗り）にする
   const outs = [
     { text: "site", link: work.siteUrl },
+    { text: "app store", link: work.appStoreUrl },
     { text: "source", link: work.githubUrl },
     { text: "lp", link: work.lpSiteUrl },
   ].filter((out) => out.link);
